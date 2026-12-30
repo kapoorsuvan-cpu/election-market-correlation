@@ -111,6 +111,13 @@ code{font-size:.9em;overflow-wrap:anywhere}
 <p>Following Vikram Ravi’s proposal, we hold the 35 race midpoints fixed and vary the common latent Gaussian correlation from 0 to 0.90 in steps of 0.01. Conditional on a common shock, we calculate the distribution of wins recursively, then average over 96 Gaussian quadrature nodes. We assume 34 carryover seats for the Democratic caucus. The fit minimizes root mean squared error against unnormalized seat midpoints.</p>
 <p id="sensitivity"></p><div id="fitTable"></div>
 <p>The highest bucket (53 or more) settled Yes. The November 2 ranked probability score was 0.35 under independence and 0.50 with the fitted dependence. Lower is better. The closer match to prices did worse on this one outcome. Multiple dates still describe the same election.</p></details>
+<h3 id="seat-gap">Why did 52 seats stand out?</h3>
+<p>On October 23, Kalshi priced exactly 52 Democratic seats at <b>22.5%</b> and exactly 51 at <b>10.5%</b>. The fitted model gave the two outcomes nearly equal chances, 13.7% and 13.3%.</p>
+<p>On all five complete dates in October and November, the model put 51 seats above the market’s asking price and 52 below its bid. That pattern appeared on none of the four complete August dates.</p>
+<details><summary>Compare the 52-seat and 51-seat prices across all nine dates</summary>
+<p>Each gap is the probability of 52 seats minus the probability of 51, in percentage points. A positive gap favors 52. Market values use the midpoint of each quote.</p>
+<div id="seatGaps"></div></details>
+<p>We noticed this pattern after examining the results. Four of the five dates were consecutive, and the 51-seat midpoint stayed at 10.5% throughout those four days. Checking when quotes actually changed would help distinguish stale prices from a weakness in the model.</p>
 <h3>House and Senate together</h3>
 <p>On November 2, Democratic control was priced at 93.55% in the House and 75.5% in the Senate. Multiplying gives 70.6% under independence. The joint contract quoted 74.5%. A gap of 3.9 percentage points is consistent with shared risk. It cannot tell us whether a trade would have been profitable.</p>
 <details><summary>Joint control, wave contracts and House seat prices</summary><div id="wave"></div><p>The four control midpoints total 101.55%. Midpoints need not sum to 100% and cannot necessarily be traded. Wave contracts have different listing dates and thresholds. We show their observed prices without fitting a cross-chamber factor.</p><div id="house"></div></details>
@@ -280,6 +287,9 @@ function seats(){
  table('fitTable',['Seats','Bid–ask (%)','Fitted (%)','Independent (%)','Closest ρ'],bins.map((k,i)=>[k,fmt(f.bounds[0][i])+'–'+fmt(f.bounds[1][i]),fmt(f.model[i]),fmt(f.ind[i]),fmt(f.implied[i])]));
 }
 $('fitDate').onchange=seats;seats();
+const seatGap=values=>fmt(values[8]-values[7]);
+table('seatGaps',['Close','Market gap (pp)','Model gap (pp)'],
+ Object.entries(D.fit).map(([day,f])=>[day,seatGap(f.market),seatGap(f.model)]));
 table('wave',['House / Senate','November 2 midpoint'],[['Democratic / Democratic','DD'],['Democratic / Republican','DR'],['Republican / Democratic','RD'],['Republican / Republican','RR'],['At least 215 D / 48 D','KXBLUETRICKLECOMBO'],['At least 218 D / 49 D','KXBLUEWAVECOMBO'],['At least 235 D / 51 D','KXBLUETSUNAMICOMBO'],['At least 240 D / 54 D','KXMEGATSUNAMICOMBO']].map(([a,k])=>[a,fmt(D.last[k])+'%']));
 table('house',['Democratic House seats','November 2 midpoint'],[210,212,216,220,224,228,232,236,240,244,248,249].map(k=>[k===210?'≤209':k===249?'≥250':(k-2)+'–'+(k+1),fmt(D.last['house'+k])+'%']));
 const N=D.nn;

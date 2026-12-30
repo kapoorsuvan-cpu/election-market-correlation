@@ -131,6 +131,9 @@ function seats(){
  table('fitTable',['Seats','Bid–ask (%)','Fitted (%)','Independent (%)','Closest ρ'],bins.map((k,i)=>[k,fmt(f.bounds[0][i])+'–'+fmt(f.bounds[1][i]),fmt(f.model[i]),fmt(f.ind[i]),fmt(f.implied[i])]));
 }
 $('fitDate').onchange=seats;seats();
+const seatGap=values=>fmt(values[8]-values[7]);
+table('seatGaps',['Close','Market gap (pp)','Model gap (pp)'],
+ Object.entries(D.fit).map(([day,f])=>[day,seatGap(f.market),seatGap(f.model)]));
 table('wave',['House / Senate','November 2 midpoint'],[['Democratic / Democratic','DD'],['Democratic / Republican','DR'],['Republican / Democratic','RD'],['Republican / Republican','RR'],['At least 215 D / 48 D','KXBLUETRICKLECOMBO'],['At least 218 D / 49 D','KXBLUEWAVECOMBO'],['At least 235 D / 51 D','KXBLUETSUNAMICOMBO'],['At least 240 D / 54 D','KXMEGATSUNAMICOMBO']].map(([a,k])=>[a,fmt(D.last[k])+'%']));
 table('house',['Democratic House seats','November 2 midpoint'],[210,212,216,220,224,228,232,236,240,244,248,249].map(k=>[k===210?'≤209':k===249?'≥250':(k-2)+'–'+(k+1),fmt(D.last['house'+k])+'%']));
 const N=D.nn;
