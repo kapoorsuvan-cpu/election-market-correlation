@@ -1,0 +1,7 @@
+__pycache__/
+cache/
+.venv/
+analysis.json
+venues.json
+headlines.csv
+.DS_Store

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implied correlation in the 2026 congressional elections</title>
+<style>/*CSS*/</style></head><body>
+<div class="layout">
+<aside><nav aria-label="On this page"><strong>On this page</strong><div id="toc"></div></nav>
+<div class="links"><a href="https://github.com/kapoorsuvan-cpu/election-market-correlation">Source code ↗</a><button onclick="print()">Print / PDF</button></div></aside>
+<main>
+<header><h1>Implied correlation in the 2026 congressional elections</h1>
+<p class="sub">Preliminary analysis of Kalshi markets · August 1 – November 2, 2026</p></header>
+<h3>Abstract</h3>
+<p>Did traders expect a national swing to move many races at once? The typical pair of Senate races had a daily price-change correlation of just <b>0.04</b>. But on November 2, treating races as independent put too much probability near the middle of the Senate seat distribution. A model with a shared national swing cut the typical size of the pricing errors by about two thirds. It still missed several quoted ranges.</p>
+<section id="data" data-title="Data and race prices">
+<h2>Data and race prices</h2>
+<p>A contract that pays $1 for a Democratic win and trades at 60¢ suggests roughly a 60% chance of winning. Each line follows the midpoint between the closing bid and ask. The control contract tracks which party wins the chamber.</p>
+<figure><div class="controls"><select id="chamber" aria-label="Chamber"><option value="S">Senate</option><option value="H">House</option></select><select id="first" aria-label="First race"></select><select id="second" aria-label="Second race"></select></div>
+<div id="prices"></div><figcaption id="pair"></figcaption></figure>
+<p>We found usable quotes for all 35 Senate races and 426 of 435 voting House districts over 94 days. Each daily observation ends at midnight Eastern. We excluded one-sided and crossed quotes. A missing day breaks the line and both adjacent daily changes. Some quotes may still be stale.</p>
+<details><summary>Contract coverage and matching</summary><p>We selected the Democratic side of each race and the two chamber-control contracts from Kalshi’s current and historical APIs. We checked the Senate rules against the state names. For example, <code>SENATELA-26-D</code> covers Kentucky and <code>KXSENATELA-26NOV-D</code> covers Louisiana. Nine California districts lack a usable Democratic series in this extract (04, 07, 11, 12, 14, 29, 34, 37 and 40). We excluded the nonvoting DC delegate.</p><div id="codes"></div></details>
+</section>
+<section id="matrix" data-title="Correlation and covariance">
+<h2>Correlation and covariance</h2>
+<p>Prices can drift upward together for weeks. Comparing <em>changes</em> asks a narrower question. When one race moves today, does the other usually move in the same direction? Covariance also reflects how large those moves are.</p>
+<figure><div class="controls"><select id="cohort" aria-label="Race group"></select><select id="measure" aria-label="Matrix statistic"><option>Correlation</option><option>Covariance</option></select><select id="period" aria-label="Observation interval"><option value="p">Daily</option><option value="hourly">Hourly · Senate</option></select></div>
+<div id="grid"></div><div class="legendbar"><span id="low">−1</span><i></i><span id="high">+1</span></div>
+<figcaption id="cell" aria-live="polite"></figcaption>
+<button id="export">Download full matrix (CSV)</button></figure>
+<p>The median across 595 Senate pairs was 0.04. Maine and Senate control had a stronger relationship at 0.42 across 93 daily changes, falling to 0.12 for hourly changes from October 1 through November 2. The windows and the available quotes differ, so frequency alone cannot explain the gap.</p>
+<details><summary>How to read the matrix</summary><p>Each cell uses consecutive changes shared by that pair, with at least 20 matches. Teal indicates positive values and orange indicates negative values. Ctrl means Democratic control. A dash means insufficient overlap or zero variation for correlation. Covariance uses squared percentage points. The CSV includes every pair in the selected chamber, including pairs outside the displayed group.</p></details>
+</section>
+<section id="comparison" data-title="Across exchanges">
+<h2>Does the exchange matter?</h2>
+<p>Yes, for the size of the estimate. Across the same six Senate races, the median correlation between pairs of daily moves was <b>0.23 on Kalshi</b> and <b>0.09 on Polymarket</b>. Both medians were positive. These figures use only October 1 through November 2 and should be compared with each other, separately from the 35-race result.</p>
+<figure><div class="controls"><label>Democratic win <select id="venueRace"></select></label></div><div id="venueChart"></div><figcaption id="venueText"></figcaption></figure>
+<div id="venueTable"></div>
+<p class="sources">The last two columns give each race’s correlation with Senate control on that exchange. We paired Kalshi closing midpoints with <a href="https://docs.polymarket.com/">Polymarket</a> hourly prices stamped 11 p.m. Eastern. Each pair uses the same consecutive dates on both exchanges. Gaps are mean absolute price differences in percentage points.</p>
+<p>Texas tracked control more closely on Kalshi, while Michigan was similar on both. Differences in quote timing, trading activity and settlement rules could explain part of the gap. Polymarket uses the winning nominee and Kalshi refers to the party of the senator sworn in. We did not refit the seat model with Polymarket prices.</p>
+<p><b>Novig.</b> A search of 193,105 rows in the <a href="https://data.novig.com/reporting/trade-data/2026-11-02/markets.csv">November 2 market file</a> found no ticker mentioning Senate, Congress, election or midterm. The <a href="https://data.novig.com/">public catalog</a> covers sports. There was no comparable price to include.</p>
+</section>
+<section id="tests" data-title="Stationarity and lead–lag tests">
+<h2>Stationarity and lead–lag tests</h2>
+<p>A stationary series has statistical properties that stay stable over time. In 33 Senate races with enough consecutive data, a unit-root test rejected the unit-root hypothesis in just 2 price series and all 33 change series at the 5% level. That supports studying changes, though volatility can still vary.</p>
+<div class="controls"><label>Race <select id="testRace"></select></label></div>
+<div id="diagnostics"></div>
+<h3>Does one market move first?</h3>
+<p>We tested whether yesterday’s change in a race helps predict today’s change in chamber control after accounting for yesterday’s control move. We also tested the reverse direction.</p>
+<div id="lag"></div>
+<p>After correcting for multiple comparisons, 1 of 70 Senate tests and 4 of 852 House tests passed the 5% threshold. South Dakota’s apparent lead vanished when we excluded race quotes with spreads above two percentage points (raw p rose from below 0.001 to 0.85). <b>These tests cannot establish cause and effect.</b> Thin trading or shared news can make one price appear to lead another.</p>
+<details><summary>Test specifications</summary><p>The augmented Dickey–Fuller test uses an intercept, one lag and the longest consecutive run of at least 30 observations with at least four distinct values. A small p-value is evidence against a unit root. The stationarity screen is descriptive, with no multiple-test correction.</p><p>Each Granger-style regression uses one daily lag of both changes and an intercept. We test the added lag with heteroskedasticity and autocorrelation robust standard errors (three lags). Adjusted p-values use Benjamini–Hochberg across both directions within each chamber. The South Dakota spread check is exploratory.</p></details>
+</section>
+<section id="seats" data-title="Implied correlation">
+<h2>Implied correlation from seat totals</h2>
+<p>Suppose Democrats have a 60% chance in each of six races. If the races are independent, winning all six has a 4.7% chance. If one swing decides them all in exactly the same way, the chance rises to 60%. Seat-count markets help distinguish these possibilities.</p>
+<figure><div class="controls"><label>Senate close <select id="fitDate"></select></label></div>
+<div id="hist"></div><figcaption id="fitSummary"></figcaption></figure>
+<p>The fitted correlation describes a shared influence on <em>outcomes</em>. The matrix measures changes in <em>prices</em>. On November 2 the best fit was 0.53, but no tested value matched all ten bid–ask ranges on any of the nine complete dates. The model is an approximation.</p>
+<details><summary>Model fit, sensitivity and forecast scoring</summary>
+<p>Following Vikram Ravi’s proposal, we hold the 35 race midpoints fixed and vary the common latent Gaussian correlation from 0 to 0.90 in steps of 0.01. Conditional on a common shock, we calculate the distribution of wins recursively, then average over 96 Gaussian quadrature nodes. We assume 34 carryover seats for the Democratic caucus. The fit minimizes root mean squared error against unnormalized seat midpoints.</p>
+<p id="sensitivity"></p><div id="fitTable"></div>
+<p>The highest bucket (53 or more) settled Yes. The November 2 ranked probability score was 0.35 under independence and 0.50 with the fitted dependence. Lower is better. The closer match to prices did worse on this one outcome. Multiple dates still describe the same election.</p></details>
+<h3>House and Senate together</h3>
+<p>On November 2, Democratic control was priced at 93.55% in the House and 75.5% in the Senate. Multiplying gives 70.6% under independence. The joint contract quoted 74.5%. A gap of 3.9 percentage points is consistent with shared risk. It cannot tell us whether a trade would have been profitable.</p>
+<details><summary>Joint control, wave contracts and House seat prices</summary><div id="wave"></div><p>The four control midpoints total 101.55%. Midpoints need not sum to 100% and cannot necessarily be traded. Wave contracts have different listing dates and thresholds. We show their observed prices without fitting a cross-chamber factor.</p><div id="house"></div></details>
+</section>
+<section id="sentiment" data-title="Campaign and news sentiment">
+<h2>Campaign and news sentiment</h2>
+<p>Did adding text improve next-day predictions of Senate control prices? We combined tone labels for 6,380 X posts from 48 Senate candidates with sentiment scores for 522 headlines in <em>The Guardian</em>’s US midterms archive. These sources measure campaign language and news coverage. Voters may feel differently.</p>
+<figure><div id="forecast"></div><figcaption>Observed and predicted daily changes in the Senate control price, October 1 – November 2. Each point represents a held-out day.</figcaption></figure>
+<div id="errors"></div>
+<p>Adding text slightly increased average error compared with using prices alone. With only 33 test days, the differences are too small to draw a firm conclusion.</p>
+<details><summary>Neural network and input data</summary>
+<p>We averaged ten small neural networks, each with one hidden layer of four tanh units, trained on 53 days through September 30. Each used the Senate price, its latest change and seven-day average change, plus the House control change. The second model added daily volume and average tone for each text source, delayed by one day. We standardized inputs on the training sample only.</p>
+<p>For X, we scored Oliver Barbeau’s promotion labels +1, attack −1 and contrast or none 0. VADER scored headline language from −1 to +1. Days without coverage receive zero for both count and tone. X account coverage expanded in late September. The labels and headline archive were collected retrospectively, so this is a historical experiment.</p>
+<div id="tone"></div></details>
+</section>
+<section id="limits" data-title="Limitations and sources">
+<h2>Limitations and sources</h2>
+<p>Only 9 of 94 daily closes and 2 of 793 late-campaign hourly closes had usable quotes for all 35 Senate races and all ten seat buckets. Those dates may be unusually liquid. We did not fill missing prices, fit a House seat model, or test executable arbitrage. Independent candidates may count toward a caucus even when the party-specific contract loses.</p>
+<p class="sources">Market data from the <a href="https://docs.kalshi.com/">Kalshi public API</a>, retrieved December 30, 2026 UTC. Senate composition from <a href="https://ballotpedia.org/United_States_Senate_elections,_2026">Ballotpedia</a>. Campaign labels adapted and aggregated from <a href="https://github.com/OliverBarbeau/midterm-messaging-2026-data">Midterm Messaging 2026</a> © Oliver Barbeau, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Headlines from <a href="https://www.theguardian.com/us-news/us-midterm-elections-2026">The Guardian</a>. <a href="https://github.com/kapoorsuvan-cpu/election-market-correlation">Code and reproduction instructions</a>.</p>
+</section>
+<section id="requests" data-title="Data still needed">
+<h2>Data still needed</h2>
+<h3>Request from Kalshi</h3>
+<p>For every 2026 congressional race, seat bucket, directional threshold, wave and control contract, request coverage from first listing through settlement, including closed and delisted markets.</p>
+<ol>
+<li><b>Synchronized historical order books.</b> Full depth on both sides, quantities, snapshots, updates, UTC timestamps and sequence numbers. If full history is unavailable, request one-second snapshots. These show how much could actually trade at each price.</li>
+<li><b>Historical trading costs.</b> Maker and taker fees, rebates, incentives, effective dates and rounding rules to calculate net costs.</li>
+<li><b>Trade and quote history.</b> Bulk trades with IDs, times, side, size and price, plus quotes, volume and open interest. Request coverage flags, corrections, pauses, outages and latency statistics to identify stale prices and false leads.</li>
+<li><b>Contract and settlement records.</b> Ticker crosswalks, listing times, rule revisions, cancellations and settlement sources. Confirm treatment of independents, vacancies, special elections and missing House districts. Confirm what data may be redistributed.</li>
+</ol>
+<h3>Request from other sources</h3>
+<ul><li><b>Polymarket and Novig.</b> Request synchronized bid and ask histories and settlement mappings for all matching races and seat counts from Polymarket. Ask Novig to confirm whether any archived election series exist outside the sports catalog.</li>
+<li><b>Election agencies and historical archives.</b> Certified 2026 results, congressional margins from 1998–2024 and district boundary crosswalks for a historical benchmark.</li>
+<li><b>X and news providers.</b> A consistently sampled archive of public posts and articles with publication times, edits, account coverage and engagement. Include noncandidate voices and multiple news outlets.</li>
+<li><b>Pollsters and event archives.</b> Exact poll release times, debate and announcement timestamps, and comparison windows to help separate shared news from market leadership.</li></ul>
+</section>
+</main></div><script>const D=/*DATA*/,V=/*VENUES*/;</script><script>/*JS*/</script></body></html>
