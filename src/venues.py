@@ -1,5 +1,5 @@
 """Small matched comparison, independent of the Kalshi seat-count fit."""
-import csv,requests,json,time,re
+import requests,json,time
 from pathlib import Path
 import pandas as pd,numpy as np
 from panel import days,zone,quotes
@@ -32,13 +32,6 @@ def series(k,slug):
         start=end
     return [prices.get(int(h.timestamp())) for h in hours]
 def run():
-    f=get('novig.csv','https://data.novig.com/reporting/trade-data/2026-11-02/markets.csv')
-    rows=0
-    with open(f) as stream:
-        for m in csv.DictReader(stream):
-            assert not re.search('senate|congress|election|midterm',m['reportTicker'],re.I)
-            rows+=1
-    print('Novig',rows)
     slugs={'S':'which-party-will-win-the-senate-in-2026',**{k:v+'-senate-election-winner' for k,v in zip(['ME','TX','GA','NC','MI','OH'],['maine','texas','georgia','north-carolina','michigan','ohio'])}}
     data={}
     for k,slug in slugs.items():
