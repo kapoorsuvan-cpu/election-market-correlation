@@ -4,6 +4,8 @@
 
 Can prices for individual Senate races explain how traders priced the total number of Democratic seats? We compare Kalshi race and seat contracts, check whether their quotes can fit a single probability distribution, and test forecasts of daily changes in Senate control prices.
 
+**Joining the project or using an AI coding tool?** Start with the [research handoff](AGENTS.md) for the code map, current findings, open questions and local checks.
+
 ## Main findings
 
 - A shared factor reduced median pricing error by 62% relative to independence across nine complete daily closes.
