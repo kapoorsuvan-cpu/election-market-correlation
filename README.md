@@ -17,6 +17,8 @@ python src/news.py
 python src/build.py
 python src/venues.py
 python src/extensions.py
+python src/coherence.py
+python src/test_coherence.py
 python src/compile.py
 ```
 
@@ -41,3 +43,12 @@ python src/compile.py
 This exploratory analysis is separate from the published report. Run `python src/pooled.py` after building the panel to reproduce its results. The committed social_features.csv contains aggregated counts and VADER tone, keyed by state and forecast origin. Content was posted one Eastern calendar day earlier. The 25 Reddit and 23 TikTok searches used the state name followed by “Senate race 2026” on Monid's free endpoints on January 1, 2027 UTC. The rolling windows were this-year and last-6-months respectively, with caps of 25 and 20 results per search. No usernames, raw posts or keys are included. src/social.py documents the transformation from search outputs. Rankings and availability can change.
 
 The model uses a single hidden layer with tanh activation and Adam. Each feature set was tuned separately, choosing 4 or 12 units, L2 penalty 0.1 or 1, and 10, 30, 60 or 100 passes by minimum pooled validation MAE over September 1–14 and 15–30. Three seeds per setting and ten final seeds. The two validation training samples stop before their respective target windows. Test dates were excluded from fitting and selection.
+
+
+## Senate consistency test
+
+[Tan and Xiao (2026)](https://arxiv.org/abs/2611.13427) fit adjusted House probabilities. Our additional feasibility test uses unnormalized Senate bid and ask intervals. Run src/coherence.py after fetching the daily and hourly candles. The output separates failures of the bucket sum alone (bucket), further failures after imposing race bounds (joint), and feasible observations (pass). Unavailable prices are unrestricted. Only rows with all 45 quotes enter the main table. Hourly dates are UTC end times and daily dates are Eastern trading days.
+
+For bucket b with win limits L and U, assign probability q and joint probabilities x_i for winning race i in that bucket. Require 0 ≤ x_i ≤ q and Lq ≤ sum(x_i) ≤ Uq. Across buckets q sums to one and each race total lies in its quote. Conditional on positive q, the feasible cube slice has binary vertices because two fractional coordinates permit opposite perturbations and a single fractional coordinate cannot bind an integer sum. Thus the 360 variables represent all possible joint laws for purposes of this test.
+
+The pair check fixes the race and two seat midpoints and drops the other eight bucket constraints. The fixed check uses race midpoints and all bucket intervals. The alt check uses a 35-seat baseline. For excess bids, minimal verifies that a solution attains the sum-of-bids lower bound on total downward adjustment with the two disputed bids unchanged. On passing dates it checks that no adjustment is needed. The enumeration test compares the compact formulation with an explicit distribution over all ten-race states.

@@ -173,3 +173,9 @@ const sources=[
  ['Oct 28 · Fed announcement','https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm']];
 table('events',['Event','Before','After','Shift','As large or larger'],D.extra.events.map(([a,b,d,r],i)=>['<a href="'+sources[i][1]+'">'+sources[i][0]+'</a>',fmt(a),fmt(b),fmt(d),fmt(r*100,1)+'%']));
 table('validation',['Date','Independent','Fitted','Held out','Score (ind.)','Score (fit)'],Object.entries(D.fit).map(([k,f])=>[k,...[f.base,f.err,D.extra.seats[k].held,...f.score].map(x=>fmt(x))]));
+
+table('consistency',['Close','Bid sum','Minimum reduction','All 45 fit?'],
+ Object.entries(D.fit).sort(([,a],[,b])=>a.close.localeCompare(b.close)).map(([day,f])=>{
+  const bid=f.bounds[0].reduce((a,b)=>a+b,0);
+  return [day,fmt(bid,1)+'%',fmt(Math.max(0,bid-100),1)+' pp',f.consistent?'Yes':'No'];
+ }));
