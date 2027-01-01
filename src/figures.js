@@ -137,8 +137,8 @@ table('seatGaps',['Close','Market gap (pp)','Model gap (pp)'],
 table('wave',['House / Senate','November 2 midpoint'],[['Democratic / Democratic','DD'],['Democratic / Republican','DR'],['Republican / Democratic','RD'],['Republican / Republican','RR'],['At least 215 D / 48 D','KXBLUETRICKLECOMBO'],['At least 218 D / 49 D','KXBLUEWAVECOMBO'],['At least 235 D / 51 D','KXBLUETSUNAMICOMBO'],['At least 240 D / 54 D','KXMEGATSUNAMICOMBO']].map(([a,k])=>[a,fmt(D.last[k])+'%']));
 table('house',['Democratic House seats','November 2 midpoint'],[210,212,216,220,224,228,232,236,240,244,248,249].map(k=>[k===210?'≤209':k===249?'≥250':(k-2)+'–'+(k+1),fmt(D.last['house'+k])+'%']));
 const N=D.nn;
-const modelNames=['No change','Prices only','X + news tone','YouTube tone','All tone','YouTube tone + transcripts','All tone + transcript and news embeddings','Three-source embeddings','All tone + all embeddings'];
-const order=[7,8,5,6,3,2,4,1,0];
+const modelNames=['No change','Prices only','X + news tone','YouTube tone','All tone','YouTube tone + transcripts','All tone + transcript and news embeddings','Three-source embeddings','All tone + all embeddings','Embeddings + race prices','Embeddings + all market inputs'];
+const order=[7,9,10,8,5,6,3,2,4,1,0];
 fill('forecastModel',order.map(i=>opt(i,modelNames[i])).join(''));
 function forecast(){
  const i=Number($('forecastModel').value), runs=N[$('training').value];

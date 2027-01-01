@@ -75,3 +75,17 @@ python src/compile.py
 [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) encodes 254-token segments with two special tokens. We pool over unpadded tokens and normalize each text vector. Transcript passages are averaged within videos before daily aggregation. Campaign texts come from the Midterm Messaging archive credited above. Headline text is recovered from the same cached Guardian archive used for the original model. All models use prices. All tone means counts and tone for X, YouTube and news. All vectors means YouTube, news and Bluesky.
 
 September validation compares one, two or four principal components per source within each embedding model. The chart defaults to the best September embedding model. Fixed forecasts use 53 observations. Weekly forecasts keep those settings and expand training every seven days. The reported uncertainty interval uses the fixed predictions and a paired four-day circular block bootstrap against the original YouTube model. Repeated use of the test dates and selection across models limit inference.
+
+## Additional market inputs
+
+After the embedding steps, run the following from the repository root with the original daily candles in cache.
+
+```sh
+python src/market_features.py
+python src/market_compare.py
+python src/compile.py
+```
+
+The routine verifies all three unmodified baselines against the published forecasts before comparing new inputs. It reuses their network architecture, seeds and embedding dimensions. Prices means the four control-market features. Embeddings adds the three text sources. Tone and embeddings adds all original tone and count features and uses four components per embedding source. In market_scores.csv the delta is the change in mean absolute error against the matching baseline, with paired four-day circular block bootstrap intervals. Negative values favor the added features. These intervals omit selection uncertainty. The same 33 dates were examined repeatedly.
+
+Individual prices includes two training-window principal components each for Senate and House price levels and changes, plus chamber averages and standard deviations of daily changes and quote coverage. Levels permit three days of carry-forward. Changes require both closes. Correlations uses two components of the trailing Senate pair matrix plus median correlations between races and with chamber control for both chambers. Windows use at most 14 changes and require five matched changes. Volume and spreads use log one plus summed volume and median spreads for each control, race group and Senate seat group among usable quotes. The implied proxy uses the latest observed prices with the age of the oldest quote. Recent implied replaces estimates with missing values if any quote exceeds three days and includes an availability indicator. Missing inputs use training means or zero for empty columns. The last six comparisons within each baseline are follow-up checks after reviewing the first ten. Only the two highlighted additions to the embedding baseline are exported in market_forecasts.csv.

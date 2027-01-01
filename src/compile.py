@@ -27,6 +27,17 @@ for tag,path in [('CSS','src/style.css'),('JS','src/figures.js'),('DATA','analys
                 if field=='fixed' and 1<=i<=4:
                     assert max(abs(a-b) for a,b in zip(preds,nn['forecasts'][i-1]))<1e-5
                 nn[field].append(dict(pred=preds,mae=mae))
+        with open('market_scores.csv') as f:
+            checks={r['Added features']:r for r in csv.DictReader(f) if r['Baseline']=='Embeddings'}
+        with open('market_forecasts.csv') as f:
+            runs=list(csv.DictReader(f))
+        assert [r['Target date'] for r in runs]==[r['Target date'] for r in daily]
+        for key in ['Individual prices','All']:
+            for mode in ['Fixed','Weekly']:
+                preds=[float(r['Embeddings / '+key+' / '+mode]) for r in runs]
+                mae=sum(abs(a-b) for a,b in zip(preds,nn['obs']))/len(preds)
+                assert abs(mae-float(checks[key][mode+' MAE']))<1e-7
+                nn[mode.lower()].append(dict(pred=preds,mae=mae))
         rows=json.loads(Path('coherence.json').read_text())['1440']['complete']
         assert len(rows)==len(data['fit'])
         for row in rows:
