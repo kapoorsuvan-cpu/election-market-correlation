@@ -137,17 +137,21 @@ table('seatGaps',['Close','Market gap (pp)','Model gap (pp)'],
 table('wave',['House / Senate','November 2 midpoint'],[['Democratic / Democratic','DD'],['Democratic / Republican','DR'],['Republican / Democratic','RD'],['Republican / Republican','RR'],['At least 215 D / 48 D','KXBLUETRICKLECOMBO'],['At least 218 D / 49 D','KXBLUEWAVECOMBO'],['At least 235 D / 51 D','KXBLUETSUNAMICOMBO'],['At least 240 D / 54 D','KXMEGATSUNAMICOMBO']].map(([a,k])=>[a,fmt(D.last[k])+'%']));
 table('house',['Democratic House seats','November 2 midpoint'],[210,212,216,220,224,228,232,236,240,244,248,249].map(k=>[k===210?'≤209':k===249?'≥250':(k-2)+'–'+(k+1),fmt(D.last['house'+k])+'%']));
 const N=D.nn;
+const modelNames=['No change','Prices only','X + news tone','YouTube tone','All tone','YouTube tone + transcripts','All tone + transcript and news embeddings','Three-source embeddings','All tone + all embeddings'];
+const order=[7,8,5,6,3,2,4,1,0];
+fill('forecastModel',order.map(i=>opt(i,modelNames[i])).join(''));
 function forecast(){
- const select=$('forecastModel'), i=Number(select.value);
- const lines=[['Observed',N.obs],[select.selectedOptions[0].text,N.forecasts[i]]];
- if(i!==0)lines.push(['Prices only',N.forecasts[0]]);
+ const i=Number($('forecastModel').value), runs=N[$('training').value];
+ const lines=[['Observed',N.obs],[modelNames[i],runs[i].pred]];
+ if(i!==3)lines.push(['YouTube tone',runs[3].pred]);
  plot('forecast',D.dates.slice(-N.test),lines,'');
 }
+$('training').onchange=forecast;
 $('forecastModel').onchange=forecast;
 function tone(){plot('tone',D.dates,[['X tone',N.tone],['Headline tone',N.press],['YouTube tone',N.videoTone]],'')}
 forecast();
 $('tone').parentElement.ontoggle=()=>{if($('tone').clientWidth)tone()};
-table('errors',['Forecast','Mean absolute error (pp)'],['No daily change',...[...$('forecastModel').options].map(o=>o.text)].map((k,i)=>[k,fmt(N.mae[i],3)]));
+table('errors',['Forecast','Fixed','Weekly'],order.map(i=>[modelNames[i],fmt(N.fixed[i].mae,3),fmt(N.weekly[i].mae,3)]));
 let previous=innerWidth;
 addEventListener('resize',()=>{if(innerWidth!==previous){previous=innerWidth;prices();seats();forecast();if($('tone').clientWidth)tone()}});
 fill('venueRace',Object.keys(V.stats).map(k=>opt(k,label(k))).join(''));

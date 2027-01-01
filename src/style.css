@@ -52,3 +52,5 @@ code{font-size:.9em;overflow-wrap:anywhere}
 @media(max-width:980px){.layout{display:block;max-width:840px;margin:auto;padding:28px 22px 50px}aside{display:none}}
 @media(max-width:600px){body{font-size:16px}.layout{padding:24px 16px 48px}h1{font-size:31px}h2{font-size:24px}.sub{font-size:16px}.controls{gap:6px}select{font-size:14px;padding:7px 4px}.matrix{font-size:clamp(9px,2.8vw,13px);border-spacing:1px}.matrix button{height:9vw}.read{font-size:13px}.legend{font-size:13px;gap:4px 10px}td,th{padding:6px 5px}table{font-size:13px}}
 @media print{.layout{display:block;padding:0}aside,button#export,summary{display:none}body{font-size:11pt}figure,.wrap,li{break-inside:avoid}h2,h3{break-after:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+#sentiment .controls label{display:grid;gap:4px;min-width:0;max-width:100%}
+#errors td:first-child{white-space:normal}

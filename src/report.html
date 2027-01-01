@@ -105,24 +105,30 @@
 <p>Among 92 daily closes with all ten seat quotes, bids exceeded 100% on 58. The same occurred at 160 of 240 hourly closes with all ten seat quotes. On the remaining 34 daily and 80 hourly closes, adding available race quotes caused no further failures. Missing races were unrestricted, making these checks weaker. Only two hourly closes covered all 45 contracts. The samples overlap.</p>
 <p>We checked the solver against all 1,024 outcomes of a ten-race example across 60 test cases. Both methods agreed in every case. <a href="https://github.com/kapoorsuvan-cpu/election-market-correlation/blob/main/src/coherence.py">Linear program</a> · <a href="https://github.com/kapoorsuvan-cpu/election-market-correlation/blob/main/coherence.json">Results</a></p></details>
 </section>
-<section id="sentiment" data-title="Campaign and news sentiment">
-<h2>Campaign and news sentiment</h2>
-<p>Did campaign messages improve forecasts of the next day’s change in the Democratic Senate control price? We added <b>1,506 YouTube videos from 30 Senate candidates</b> to the experiment alongside 6,380 X posts and 522 <em>Guardian</em> headlines. These sources capture campaign and media language rather than voter opinion.</p>
-<figure><div class="controls"><label>Forecast <select id="forecastModel"><option value="0">Prices only</option><option value="1">Prices + X + news</option><option value="2" selected>Prices + YouTube</option><option value="3">Prices + X + news + YouTube</option></select></label></div>
-<div id="forecast"></div><figcaption>Daily changes in percentage points, October 1 – November 2. The dashed line shows the prices-only forecast when comparing models.</figcaption></figure>
+<section id="sentiment" data-title="Text embeddings">
+<h2>Can text improve next-day forecasts?</h2>
+<p>We used a pretrained language model to turn campaign messages and headlines into numbers that capture meaning, called <b>embeddings</b>. A neural network combined them with prices to forecast the next day’s change in the Democratic Senate control price.</p>
+<p>Among four embedding models, September validation favored prices plus embeddings from three sources. Its average error over the next 33 days was <b>1.033 percentage points</b>, compared with <b>1.046</b> for the strongest original network, which used prices and YouTube tone and volume.</p>
+<figure><div class="controls"><label>Forecast <select id="forecastModel"></select></label><label>Training <select id="training"><option value="fixed">Fixed through Sep 30</option><option value="weekly">Retrain weekly</option></select></label></div>
+<div id="forecast"></div><figcaption>Daily price changes in percentage points, October 1 – November 2. The dashed line shows the original YouTube benchmark.</figcaption></figure>
+<h3>How the forecasts compared</h3>
+<p>Combining all embeddings with tone and message counts produced the lowest test error, <b>1.019</b>. That was 2.6% lower than the YouTube benchmark. With weekly retraining the gap grew to 3.3%. We identified this model after comparing test results.</p>
 <div id="errors"></div>
-<p>Adding YouTube alone reduced average error by just <b>0.008 percentage points</b> versus prices alone. Adding YouTube to the X and news model slightly increased error. We reused the same 33 test days after seeing earlier results, so this small difference needs a fresh test before we can claim an improvement.</p>
-<details><summary>Neural network and input data</summary>
-<p>For each model we averaged ten neural networks with four hidden units each. We trained on 53 days through September 30, using the Senate price, its latest change and seven-day average change, and the House control change. Each additional source contributed daily count and average tone, delayed by one day. We standardized inputs on the training sample only.</p>
-<p>For X and YouTube, we scored Oliver Barbeau’s promotion labels +1, attack −1 and contrast or none 0. We averaged labeled passages within each video, then weighted each video equally within its day. The archive includes usable videos on 93 of 94 days. We excluded current view and like counts because they can reflect later activity.</p>
-<p>VADER scored headline language from −1 to +1. Missing days received zero for both count and tone. X coverage expanded in late September. All text inputs came from retrospective archives.</p>
-<div id="tone"></div></details>
+<p class="sources">Mean absolute error in percentage points. Lower is better. Every network uses market prices. Embeddings cover YouTube, headlines and Bluesky. Tone features include message counts.</p>
+<p><b>The advantage remains uncertain.</b> For the combined model, a 95% interval for the difference in error versus the YouTube benchmark ran from −0.062 to +0.013 points with fixed training. It includes zero. We reused the same 33 days across experiments, so a fresh evaluation is needed.</p>
+<details><summary>Text sources, model selection and uncertainty</summary>
+<p>We encoded transcripts from 1,506 YouTube videos, 5,609 Bluesky posts and 522 <em>Guardian</em> headlines with <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">MiniLM</a>. We kept its weights fixed. We averaged passages within each video, then averaged each source by day. The X archive supplied tone labels for 6,380 posts. We used those labels only in the original tone features.</p>
+<p>For X and YouTube, promotion scored +1, attack −1 and contrast or none 0. VADER scored headlines. We delayed all text one day relative to the forecast origin, excluded engagement counts and used zero for missing tone and counts. These retrospective archives reflect campaign and media language.</p>
+<div id="tone"></div>
+<p>Each network used the Senate control price, its latest change and seven-day average change, and the House control change. We tested one, two or four principal components per text source on September 1–14 and 15–30, training only on prior dates. We fit the components and scaling on each training window and used the training mean for missing embeddings. In September, the prices-only model beat all embedding models.</p>
+<p>We averaged ten networks with four hidden units each. Fixed training used 53 observations through September 30. Weekly retraining added completed days every seven days, keeping the September settings. For the interval we resampled paired daily errors in four-day blocks 10,000 times, wrapping at the end. The interval does not adjust for model selection.</p>
+<p><a href="https://github.com/kapoorsuvan-cpu/election-market-correlation/blob/main/embedding_scores.csv">Validation and test scores</a> · <a href="https://github.com/kapoorsuvan-cpu/election-market-correlation/blob/main/src/embed_compare.py">Forecast code</a></p></details>
 </section>
 <section id="findings" data-title="Overall findings">
 <h2>Overall findings</h2>
 <p><b>How much dependence did the market price in?</b> The Senate seat prices were more consistent with races sharing some risk than with independent outcomes. The best-fitting correlation rose from 0.16 on August 11 to 0.53 on November 2. Nine scattered observations cannot establish a steady trend. These estimates describe a model of election outcomes. The 0.04 correlation between daily price changes measures how closely prices moved together.</p>
 <p><b>Were the prices consistent?</b> Seven of nine complete closes failed because seat bids alone exceeded 100%. On the other two, all race and seat quotes could coexist. We found no additional contradiction from combining the two markets.</p>
-<p><b>Were traders right?</b> On the final day, independence scored better against the result, 0.35 versus 0.50. One election cannot tell us which model forecasts better in general. Campaign sentiment added little evidence of reliable predictive value.</p>
+<p><b>Were traders right?</b> On the final day, independence scored better against the result, 0.35 versus 0.50. One election cannot tell us which model forecasts better in general. In a separate next-day price test, text embeddings slightly reduced forecast error. The short sample leaves that gain uncertain.</p>
 <p><b>Could anyone trade the gap?</b> That remains open. The closing data cannot show whether all ten bids were available together. Replay October 23 first to check quote timing, available size, fees and whether all legs could have filled before prices changed.</p>
 </section>
 <section id="limits" data-title="Limitations and sources">

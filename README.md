@@ -52,3 +52,26 @@ The model uses a single hidden layer with tanh activation and Adam. Each feature
 For bucket b with win limits L and U, assign probability q and joint probabilities x_i for winning race i in that bucket. Require 0 ≤ x_i ≤ q and Lq ≤ sum(x_i) ≤ Uq. Across buckets q sums to one and each race total lies in its quote. Conditional on positive q, the feasible cube slice has binary vertices because two fractional coordinates permit opposite perturbations and a single fractional coordinate cannot bind an integer sum. Thus the 360 variables represent all possible joint laws for purposes of this test.
 
 The pair check fixes the race and two seat midpoints and drops the other eight bucket constraints. The fixed check uses race midpoints and all bucket intervals. The alt check uses a 35-seat baseline. For excess bids, minimal verifies that a solution attains the sum-of-bids lower bound on total downward adjustment with the two disputed bids unchanged. On passing dates it checks that no adjustment is needed. The enumeration test compares the compact formulation with an explicit distribution over all ten-race states.
+
+## Text embeddings and next-day forecasts
+
+The standalone page uses forecasts.csv and weekly.csv with the validation and evaluation results in embedding_scores.csv. The original forecasts remain in the page for replication checks. To reproduce the embedding experiment after building the original report inputs, run the following from the repository root. The encoder uses local CPU inference after the public files are downloaded.
+
+```sh
+python -m pip install torch==2.13.0 transformers==5.14.1 tokenizers==0.22.2
+mkdir -p cache/embeddings/minilm
+for name in youtube bluesky; do
+  curl -fLsS "https://raw.githubusercontent.com/OliverBarbeau/midterm-messaging-2026-data/main/text/$name.csv.gz" -o "cache/embeddings/$name.csv.gz"
+done
+for name in config.json tokenizer.json model.safetensors; do
+  curl -fLsS "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/$name" -o "cache/embeddings/minilm/$name"
+done
+python src/embed_prepare.py
+python src/embed_encode.py
+python src/embed_compare.py
+python src/compile.py
+```
+
+[MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) encodes 254-token segments with two special tokens. We pool over unpadded tokens and normalize each text vector. Transcript passages are averaged within videos before daily aggregation. Campaign texts come from the Midterm Messaging archive credited above. Headline text is recovered from the same cached Guardian archive used for the original model. All models use prices. All tone means counts and tone for X, YouTube and news. All vectors means YouTube, news and Bluesky.
+
+September validation compares one, two or four principal components per source within each embedding model. The chart defaults to the best September embedding model. Fixed forecasts use 53 observations. Weekly forecasts keep those settings and expand training every seven days. The reported uncertainty interval uses the fixed predictions and a paired four-day circular block bootstrap against the original YouTube model. Repeated use of the test dates and selection across models limit inference.
