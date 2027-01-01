@@ -137,11 +137,17 @@ table('seatGaps',['Close','Market gap (pp)','Model gap (pp)'],
 table('wave',['House / Senate','November 2 midpoint'],[['Democratic / Democratic','DD'],['Democratic / Republican','DR'],['Republican / Democratic','RD'],['Republican / Republican','RR'],['At least 215 D / 48 D','KXBLUETRICKLECOMBO'],['At least 218 D / 49 D','KXBLUEWAVECOMBO'],['At least 235 D / 51 D','KXBLUETSUNAMICOMBO'],['At least 240 D / 54 D','KXMEGATSUNAMICOMBO']].map(([a,k])=>[a,fmt(D.last[k])+'%']));
 table('house',['Democratic House seats','November 2 midpoint'],[210,212,216,220,224,228,232,236,240,244,248,249].map(k=>[k===210?'≤209':k===249?'≥250':(k-2)+'–'+(k+1),fmt(D.last['house'+k])+'%']));
 const N=D.nn;
-function forecast(){plot('forecast',D.dates.slice(-N.test),[['Observed',N.obs],['With text',N.pred]],'')}
-function tone(){plot('tone',D.dates,[['X tone',N.tone],['Headline tone',N.press]],'')}
+function forecast(){
+ const select=$('forecastModel'), i=Number(select.value);
+ const lines=[['Observed',N.obs],[select.selectedOptions[0].text,N.forecasts[i]]];
+ if(i!==0)lines.push(['Prices only',N.forecasts[0]]);
+ plot('forecast',D.dates.slice(-N.test),lines,'');
+}
+$('forecastModel').onchange=forecast;
+function tone(){plot('tone',D.dates,[['X tone',N.tone],['Headline tone',N.press],['YouTube tone',N.videoTone]],'')}
 forecast();
 $('tone').parentElement.ontoggle=()=>{if($('tone').clientWidth)tone()};
-table('errors',['Forecast','Mean absolute error (pp)'],['No daily change','Neural network · prices','Neural network · prices and text'].map((k,i)=>[k,fmt(N.mae[i],3)]));
+table('errors',['Forecast','Mean absolute error (pp)'],['No daily change',...[...$('forecastModel').options].map(o=>o.text)].map((k,i)=>[k,fmt(N.mae[i],3)]));
 let previous=innerWidth;
 addEventListener('resize',()=>{if(innerWidth!==previous){previous=innerWidth;prices();seats();forecast();if($('tone').clientWidth)tone()}});
 fill('venueRace',Object.keys(V.stats).map(k=>opt(k,label(k))).join(''));

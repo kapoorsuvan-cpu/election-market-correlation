@@ -74,18 +74,26 @@ def messages():
             f.write_bytes(r.content)
     it=pd.read_csv('cache/items.csv.gz',low_memory=False)
     labels=pd.read_csv('cache/labels.csv.gz',usecols=['item_id','tone'])
-    posts=it[(it.office=='senate')&(it.channel=='x')&(it.published_at<'2026-11-03')].merge(labels,on='item_id',validate='one_to_one')
+    posts=it[(it.office=='senate')&it.channel.isin(['x','youtube'])&it.published_at.between('2026-08-01','2026-11-02')].merge(labels,on='item_id',validate='one_to_one')
     posts['val']=posts.tone.map({'attack':-1,'contrast':0,'promote':1,'none':0})
     posts=posts.dropna(subset=['val'])
+    # Average transcript chunks within uploads before averaging uploads within days.
+    videos=posts[posts.channel=='youtube']
+    clips=videos.groupby(['published_at','native_id']).val.mean()
+    assert len(clips)==videos.native_id.nunique()
+    video=clips.groupby(level=0).agg(['mean','size']).add_suffix('_video')
+    coverage=dict(videos=len(clips),channels=videos.candidate_id.nunique(),videoDays=len(video))
+    posts=posts[posts.channel=='x']
     day=posts.groupby('published_at').val.agg(['mean','size'])
     news=pd.read_csv('headlines.csv')
     news=news[news.date>='2026-08-01']
     frame=day.join(news.groupby('date').tone.agg(['mean','size']),how='outer',rsuffix='_news')
+    frame=frame.join(video,how='outer')
     frame.index=pd.to_datetime(frame.index)
-    return frame,posts.candidate_id.nunique(),len(posts),len(news)
+    return frame,posts.candidate_id.nunique(),len(posts),len(news),coverage
 def network(p):
-    features,accounts,n,news=messages()
-    # Predict t+1 after close t. Delay both text feeds one calendar day.
+    features,accounts,n,news,coverage=messages()
+    # Predict t+1 after close t. Delay all text feeds one calendar day.
     sent=features.reindex(p.index)
     d=p.diff()
     market=pd.DataFrame({'change':d.S,'other':d.H,'week':d.S.rolling(7).mean(),'level':p.S})
@@ -94,13 +102,16 @@ def network(p):
     train=X.index<'2026-09-30'
     yt=y[~train].to_numpy()
     preds=[np.zeros_like(yt)]
-    for sub in [market.columns,X.columns]:
+    base=list(market.columns)
+    video=['mean_video','size_video']
+    original=[k for k in X if k not in video]
+    for sub in [base,original,base+video,list(X.columns)]:
         test=[]
         for seed in range(10):
             net=make_pipeline(StandardScaler(),MLPRegressor(hidden_layer_sizes=(4,),activation='tanh',solver='lbfgs',alpha=10,random_state=seed,max_iter=1200))
             net.fit(X.loc[train,sub],y[train])
             test.append(net.predict(X.loc[~train,sub]))
         preds.append(np.mean(test,axis=0))
-    return dict(accounts=accounts,posts=n,news=news,train=train.sum(),test=len(yt),
+    return dict(**coverage,videoTone=sent.mean_video.to_numpy(),forecasts=preds[1:],accounts=accounts,posts=n,news=news,train=train.sum(),test=len(yt),
         mae=[np.mean(abs(a-yt)) for a in preds],obs=yt,pred=preds[-1],newsdays=sent['mean_news'].count(),
         tone=sent['mean'].to_numpy(),press=sent.mean_news.to_numpy(),counts=sent['size'].to_numpy())

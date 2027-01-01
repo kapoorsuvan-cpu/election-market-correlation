@@ -70,13 +70,15 @@
 </section>
 <section id="sentiment" data-title="Campaign and news sentiment">
 <h2>Campaign and news sentiment</h2>
-<p>Did adding text improve next-day predictions of Senate control prices? We combined tone labels for 6,380 X posts from 48 Senate candidates with sentiment scores for 522 headlines in <em>The Guardian</em>’s US midterms archive. These sources measure campaign language and news coverage. Voters may feel differently.</p>
-<figure><div id="forecast"></div><figcaption>Observed and predicted daily changes in the Senate control price, October 1 – November 2. Each point represents a held-out day.</figcaption></figure>
+<p>Did campaign messages improve forecasts of the next day’s change in the Democratic Senate control price? We added <b>1,506 YouTube videos from 30 Senate candidates</b> to the experiment alongside 6,380 X posts and 522 <em>Guardian</em> headlines. These sources capture campaign and media language rather than voter opinion.</p>
+<figure><div class="controls"><label>Forecast <select id="forecastModel"><option value="0">Prices only</option><option value="1">Prices + X + news</option><option value="2" selected>Prices + YouTube</option><option value="3">Prices + X + news + YouTube</option></select></label></div>
+<div id="forecast"></div><figcaption>Daily changes in percentage points, October 1 – November 2. The dashed line shows the prices-only forecast when comparing models.</figcaption></figure>
 <div id="errors"></div>
-<p>Adding text slightly increased average error compared with using prices alone. With only 33 test days, the differences are too small to draw a firm conclusion.</p>
+<p>Adding YouTube alone reduced average error by just <b>0.008 percentage points</b> versus prices alone. Adding YouTube to the X and news model slightly increased error. We reused the same 33 test days after seeing earlier results, so this small difference needs a fresh test before we can claim an improvement.</p>
 <details><summary>Neural network and input data</summary>
-<p>We averaged ten small neural networks, each with one hidden layer of four tanh units, trained on 53 days through September 30. Each used the Senate price, its latest change and seven-day average change, plus the House control change. The second model added daily volume and average tone for each text source, delayed by one day. We standardized inputs on the training sample only.</p>
-<p>For X, we scored Oliver Barbeau’s promotion labels +1, attack −1 and contrast or none 0. VADER scored headline language from −1 to +1. Days without coverage receive zero for both count and tone. X account coverage expanded in late September. The labels and headline archive were collected retrospectively, so this is a historical experiment.</p>
+<p>For each model we averaged ten neural networks with four hidden units each. We trained on 53 days through September 30, using the Senate price, its latest change and seven-day average change, and the House control change. Each additional source contributed daily count and average tone, delayed by one day. We standardized inputs on the training sample only.</p>
+<p>For X and YouTube, we scored Oliver Barbeau’s promotion labels +1, attack −1 and contrast or none 0. We averaged labeled passages within each video, then weighted each video equally within its day. The archive includes usable videos on 93 of 94 days. We excluded current view and like counts because they can reflect later activity.</p>
+<p>VADER scored headline language from −1 to +1. Missing days received zero for both count and tone. X coverage expanded in late September. All text inputs came from retrospective archives. We could not verify comparable historical Reddit or TikTok samples, so neither enters the forecasts.</p>
 <div id="tone"></div></details>
 </section>
 <section id="limits" data-title="Limitations and sources">
@@ -97,7 +99,7 @@
 <h3>More data we need to find</h3>
 <ul><li><b>Polymarket.</b> Request synchronized bid and ask histories and settlement mappings for all matching races and seat counts.</li>
 <li><b>Election agencies and historical archives.</b> Certified 2026 results, congressional margins from 1998–2024 and district boundary crosswalks for a historical benchmark.</li>
-<li><b>X and news providers.</b> A consistently sampled archive of public posts and articles with publication times, edits, account coverage and engagement. Include noncandidate voices and multiple news outlets.</li>
+<li><b>Social media and news providers.</b> A consistently sampled archive of dated Reddit posts, TikTok videos, X posts and articles with publication times, edits, account coverage and engagement. Include noncandidate voices and multiple news outlets.</li>
 <li><b>Pollsters and event archives.</b> Exact poll release times, debate and announcement timestamps, and comparison windows to help separate shared news from market leadership.</li></ul>
 </section>
 </main></div><script>const D=/*DATA*/,V=/*VENUES*/;</script><script>/*JS*/</script></body></html>
