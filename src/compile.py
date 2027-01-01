@@ -1,6 +1,12 @@
+import json
 from pathlib import Path
 root=Path('src')
 out=(root/'report.html').read_text()
 for tag,path in [('CSS','src/style.css'),('JS','src/figures.js'),('DATA','analysis.json'),('VENUES','venues.json')]:
-    out=out.replace('/*'+tag+'*/',Path(path).read_text())
+    content=Path(path).read_text()
+    if tag=='DATA':
+        data=json.loads(content)
+        data.pop('pool',None)
+        content=json.dumps(data,separators=(',',':'),allow_nan=False)
+    out=out.replace('/*'+tag+'*/',content)
 Path('index.html').write_text(out)

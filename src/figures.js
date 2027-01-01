@@ -159,8 +159,3 @@ function venue(){
 $('venueRace').onchange=venue;venue();
 addEventListener('resize',venue);
 table('venueTable',['Race','Changes','Gap (pp)','Kalshi r','Polymarket r'],Object.entries(V.stats).filter(([k])=>k!=='S').map(([k,[days,n,r,gap,a,b]])=>[label(k),n,fmt(gap),fmt(a),fmt(b)]));
-
-table('pooledResults',['Race forecast','Mean absolute error (pp)'],
- Object.entries(D.pool.scores).map(([name,value])=>[name,fmt(value,4)]));
-table('tuning',['Inputs','Hidden units','L2 penalty','Epochs'],
- Object.entries(D.pool.tuning).map(([name,[,width,alpha,epochs]])=>[name,width,alpha,epochs]));

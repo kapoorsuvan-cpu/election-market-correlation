@@ -15,7 +15,6 @@ python src/extra.py
 python src/waves.py
 python src/news.py
 python src/build.py
-python src/pooled.py
 python src/venues.py
 python src/compile.py
 ```
@@ -37,6 +36,6 @@ python src/compile.py
 
 ## Pooled Senate experiment
 
-Run src/pooled.py after building the panel and before compiling. The committed social_features.csv contains aggregated counts and VADER tone, keyed by state and forecast origin. Content was posted one Eastern calendar day earlier. The 25 Reddit and 23 TikTok searches used the state name followed by “Senate race 2026” on Monid's free endpoints on January 1, 2027 UTC. The rolling windows were this-year and last-6-months respectively, with caps of 25 and 20 results per search. No usernames, raw posts or keys are included. src/social.py documents the transformation from search outputs. Rankings and availability can change.
+This exploratory analysis is separate from the published report. Run `python src/pooled.py` after building the panel to reproduce its results. The committed social_features.csv contains aggregated counts and VADER tone, keyed by state and forecast origin. Content was posted one Eastern calendar day earlier. The 25 Reddit and 23 TikTok searches used the state name followed by “Senate race 2026” on Monid's free endpoints on January 1, 2027 UTC. The rolling windows were this-year and last-6-months respectively, with caps of 25 and 20 results per search. No usernames, raw posts or keys are included. src/social.py documents the transformation from search outputs. Rankings and availability can change.
 
 The model uses a single hidden layer with tanh activation and Adam. Each feature set was tuned separately, choosing 4 or 12 units, L2 penalty 0.1 or 1, and 10, 30, 60 or 100 passes by minimum pooled validation MAE over September 1–14 and 15–30. Three seeds per setting and ten final seeds. The two validation training samples stop before their respective target windows. Test dates were excluded from fitting and selection.
