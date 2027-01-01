@@ -80,6 +80,15 @@
 <p>For X and YouTube, we scored Oliver Barbeau’s promotion labels +1, attack −1 and contrast or none 0. We averaged labeled passages within each video, then weighted each video equally within its day. The archive includes usable videos on 93 of 94 days. We excluded current view and like counts because they can reflect later activity.</p>
 <p>VADER scored headline language from −1 to +1. Missing days received zero for both count and tone. X coverage expanded in late September. All text inputs came from retrospective archives.</p>
 <div id="tone"></div></details>
+<h3 id="pooled">Can social posts predict individual races?</h3>
+<p>We trained one network across all 35 Senate races for each set of inputs. This test forecasts the next day’s change in each race’s price. The earlier experiment forecasts control of the entire Senate, so the error sizes are not directly comparable.</p>
+<div id="pooledResults"></div>
+<p><b>Predicting no change had the lowest error.</b> Adding Reddit barely changed the price model’s score. Adding both platforms increased its error. Only 117 of 1,086 test observations had a matching post or video. This sparse sample leaves open whether broader coverage would help.</p>
+<details><summary>Social data and model tuning</summary>
+<p>We searched Reddit for 25 states and TikTok for 23 using Monid’s free search tools. Of 623 Reddit and 460 TikTok results, 205 posts and 94 videos survived date, duplicate and relevance filters. We required both the state name and a Senate reference in the text. Search rankings were collected retrospectively and may favor popular items.</p>
+<p>We used the previous day’s item counts and mean VADER tone for each state, with zero for missing coverage. TikTok scores use captions. Only 105 of 1,708 training observations contained social data. The price inputs were the race midpoint, its daily change, its distance from the extremes measured by 4p(1−p), and both chamber-control changes.</p>
+<p>We compared 16 settings per model on two successive September windows, training only on earlier dates. Each final forecast averaged ten networks trained through September 30. The October 1–November 2 evaluation spans 33 dates shared across races. We had already seen the initial baseline, so these comparisons are exploratory.</p>
+<div id="tuning"></div></details>
 </section>
 <section id="limits" data-title="Limitations and sources">
 <h2>Limitations and sources</h2>
