@@ -8,7 +8,7 @@ from sklearn.decomposition import PCA
 from threadpoolctl import threadpool_limits
 threadpool_limits(limits=1)
 root=Path('cache/embeddings')
-a=json.load(open('analysis.json'))
+a=json.load(open('outputs/analysis.json'))
 p=pd.DataFrame(a['p'],index=pd.date_range('2026-08-01','2026-11-02'))
 d=p.diff()
 market=pd.DataFrame({'change':d.S,'other':d.H,'week':d.S.rolling(7).mean(),'level':p.S})
@@ -86,7 +86,7 @@ for ix,name in enumerate(variants):
   fixed=predict(name,keys,53,len(y),30)
   weekly=np.concatenate([predict(name,keys,i,min(i+7,len(y)))[0] for i in range(53,len(y),7)])
   if key=='Current':
-   for path,pred in [('forecasts.csv',fixed[0]),('weekly.csv',weekly)]:
+   for path,pred in [('outputs/forecasts.csv',fixed[0]),('outputs/weekly.csv',weekly)]:
     ref=pd.read_csv(path)
     np.testing.assert_allclose(ref[pub[ix]],pred,atol=1e-5)
    base_f,base_w=fixed[0],weekly
@@ -100,8 +100,8 @@ for ix,name in enumerate(variants):
   rows.append(labs+list(np.abs(fixed[1:]-obs).mean(1)))
  print('completed',name,flush=True)
 tab=pd.DataFrame(rows,columns=['Baseline','Added features','September MAE']+[label+' '+field for label in ['Fixed','Weekly'] for field in ['MAE','RMSE','delta','lower','upper']]+['Fixed MAE seeds 10-19','Fixed MAE seeds 20-29'])
-tab.to_csv('market_scores.csv',index=False)
+tab.to_csv('outputs/market_scores.csv',index=False)
 actual.to_csv(root/'predictions_full.csv',index_label='Target date')
 display=['Embeddings / '+key+' / '+mode for key in ['Individual prices','All'] for mode in ['Fixed','Weekly']]
-actual[['Actual']+display].to_csv('market_forecasts.csv',index_label='Target date')
+actual[['Actual']+display].to_csv('outputs/market_forecasts.csv',index_label='Target date')
 print(tab.iloc[:,[0,1,2,3,8]].round(4).to_string(index=False))

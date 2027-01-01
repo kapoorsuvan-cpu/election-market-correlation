@@ -85,7 +85,7 @@ def messages():
     coverage=dict(videos=len(clips),channels=videos.candidate_id.nunique(),videoDays=len(video))
     posts=posts[posts.channel=='x']
     day=posts.groupby('published_at').val.agg(['mean','size'])
-    news=pd.read_csv('headlines.csv')
+    news=pd.read_csv('outputs/headlines.csv')
     news=news[news.date>='2026-08-01']
     frame=day.join(news.groupby('date').tone.agg(['mean','size']),how='outer',rsuffix='_news')
     frame=frame.join(video,how='outer')

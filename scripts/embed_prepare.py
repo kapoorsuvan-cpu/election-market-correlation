@@ -16,7 +16,7 @@ for src in ['youtube','bluesky']:
  for r in z.itertuples():rows.append((src,r.published_at,r.native_id,r.text))
 assert len(list(Path('cache').glob('g*.html')))==53
 with contextlib.redirect_stdout(io.StringIO()):news=getnews()
-h=pd.read_csv('headlines.csv')
+h=pd.read_csv('outputs/headlines.csv')
 for r in h[h.date>='2026-08-01'].itertuples():
  assert news[r.url][0]==r.date
  rows.append(('news',r.date,r.url,news[r.url][1]))

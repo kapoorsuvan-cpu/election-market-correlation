@@ -96,7 +96,7 @@ def seats(p,data):
     return out
 
 def main():
-    data=json.load(open('analysis.json'))
+    data=json.load(open('outputs/analysis.json'))
     p=pd.DataFrame(data['p'],index=pd.date_range('2026-08-01','2026-11-02'))
     results={}
     for c,k in [('S','s'),('H','h')]:
@@ -114,7 +114,7 @@ def main():
             fit_dates=pd.to_datetime(['2026 '+t for t in data['fit']],format='%Y %b %d')
             results['active']=[int(tight.loc[fit_dates,buckets].all(axis=1).sum())]
             results['controls']=[d.ME.corr(p.S.diff()),q.ME.mask(q.ME.eq(0)).corr(p.S.diff().replace(0,np.nan))]
-    results['venues']=venues(json.load(open('venues.json')))
+    results['venues']=venues(json.load(open('outputs/venues.json')))
     results['seats']=seats(p,data)
-    Path('extensions.json').write_text(json.dumps(results,allow_nan=False,separators=(',',':')))
+    Path('outputs/extensions.json').write_text(json.dumps(results,allow_nan=False,separators=(',',':')))
 if __name__=='__main__':main()

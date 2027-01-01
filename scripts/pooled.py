@@ -76,8 +76,8 @@ def evaluate(data,features,progress=lambda *a:None,status=lambda *a:None):
     return result
 
 if __name__=='__main__':
-    data=json.loads(Path('analysis.json').read_text())
-    features=pd.read_csv('social_features.csv',parse_dates=['date'])
+    data=json.loads(Path('outputs/analysis.json').read_text())
+    features=pd.read_csv('outputs/social_features.csv',parse_dates=['date'])
     data['pool']=evaluate(data,features)
-    Path('analysis.json').write_text(json.dumps(data,separators=(',',':'),allow_nan=False))
+    Path('outputs/analysis.json').write_text(json.dumps(data,separators=(',',':'),allow_nan=False))
     print(data['pool'])

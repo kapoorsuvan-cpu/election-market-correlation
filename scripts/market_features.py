@@ -7,7 +7,7 @@ root=Path('cache/market')
 root.mkdir(parents=True,exist_ok=True)
 x,t=quotes()
 s,h=races(t)
-a=json.load(open('analysis.json'))
+a=json.load(open('outputs/analysis.json'))
 b=['seatBELOW45']+['seat'+str(i) for i in range(45,53)]+['seatABOVE52']
 for group in [s,h]:
  np.testing.assert_allclose(x.mid[group].values,pd.DataFrame(a['p'])[group].values,atol=1e-7,equal_nan=True)

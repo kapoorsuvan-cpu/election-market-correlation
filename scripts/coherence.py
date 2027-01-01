@@ -90,4 +90,4 @@ if __name__=='__main__':
             fullBuckets=Counter(r['status'] for r in rows if r['buckets']==10))
         print(out[str(period)])
         print([r for r in rows if r['status']=='joint'][:4])
-    Path('coherence.json').write_text(json.dumps(out,indent=2)+'\n')
+    Path('outputs/coherence.json').write_text(json.dumps(out,indent=2)+'\n')

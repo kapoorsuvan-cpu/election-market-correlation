@@ -32,7 +32,7 @@ def getnews():
 if __name__=='__main__':
     v=SentimentIntensityAnalyzer()
     news=getnews()
-    with open('headlines.csv','w') as f:
+    with open('outputs/headlines.csv','w') as f:
         w=csv.writer(f)
         w.writerow(['date','url','tone'])
         for url,(date,title) in sorted(news.items(),key=lambda p:p[1][0]):

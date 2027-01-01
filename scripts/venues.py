@@ -53,5 +53,5 @@ def run():
         r=df.drop(columns='S').diff().corr()
         medians.append(np.median(r.values[np.triu_indices(len(r),1)]))
     print('medians',medians)
-    Path('venues.json').write_text(json.dumps({'stats':out,'slugs':slugs,'prices':{k:v[-33:] for k,v in data.items()},'kalshi':{k:[None if pd.isna(v) else v for v in kal[k].tail(33)] for k in kal},'medians':medians},allow_nan=False))
+    Path('outputs/venues.json').write_text(json.dumps({'stats':out,'slugs':slugs,'prices':{k:v[-33:] for k,v in data.items()},'kalshi':{k:[None if pd.isna(v) else v for v in kal[k].tail(33)] for k in kal},'medians':medians},allow_nan=False))
 if __name__=='__main__':run()

@@ -35,5 +35,5 @@ def aggregate(root):
         frames.append(agg)
         meta[site]=dict(raw=total,inWindow=len(eligible),kept=len(rows),days=x.date.nunique(),races=x.race.nunique())
     print(meta)
-    pd.concat(frames,axis=1).fillna(0).sort_index().to_csv('social_features.csv')
+    pd.concat(frames,axis=1).fillna(0).sort_index().to_csv('outputs/social_features.csv')
 if __name__=='__main__':aggregate(Path('social'))

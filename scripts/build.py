@@ -30,5 +30,5 @@ def analyze():
         hourly=hr.mid[s+['S']].to_dict('list'),stats=stats,fit=fits,nn=network(daily),
         last=daily.iloc[-1].to_dict(),dates=days.strftime('%b %-d').tolist())
     assert len(fits)==9 and max(len(v['feasible']) for v in fits.values())==0
-    Path('analysis.json').write_text(json.dumps(clean(data),allow_nan=False,separators=(',',':')))
+    Path('outputs/analysis.json').write_text(json.dumps(clean(data),allow_nan=False,separators=(',',':')))
 if __name__=='__main__':analyze()

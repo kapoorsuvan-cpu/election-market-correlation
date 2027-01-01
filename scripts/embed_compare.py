@@ -8,7 +8,7 @@ from sklearn.decomposition import PCA
 from threadpoolctl import threadpool_limits
 threadpool_limits(limits=1)
 root=Path('cache/embeddings')
-a=json.load(open('analysis.json'))
+a=json.load(open('outputs/analysis.json'))
 p=pd.DataFrame(a['p'],index=pd.date_range('2026-08-01','2026-11-02'))
 d=p.diff()
 market=pd.DataFrame({'change':d.S,'other':d.H,'week':d.S.rolling(7).mean(),'level':p.S})
@@ -67,7 +67,7 @@ for i,(name,(cols,sources)) in enumerate(models.items()):
  if i<4:np.testing.assert_allclose(est[name],a['nn']['forecasts'][i],atol=1e-5)
 df=pd.DataFrame(est,index=dates[~train])
 df['Actual']=test
-df.to_csv('forecasts.csv',index_label='Target date')
+df.to_csv('outputs/forecasts.csv',index_label='Target date')
 weekly={'No change':np.zeros_like(test)}
 for name,(cols,sources) in models.items():
  guesses=[]
@@ -78,7 +78,7 @@ for name,(cols,sources) in models.items():
  weekly[name]=np.array(guesses)
 wd=pd.DataFrame(weekly,index=dates[~train])
 wd['Actual']=test
-wd.to_csv('weekly.csv',index_label='Target date')
+wd.to_csv('outputs/weekly.csv',index_label='Target date')
 rows=[]
 for name,pred in est.items():
  delta=abs(pred-test)-abs(est['YouTube']-test)
@@ -88,5 +88,5 @@ for name,pred in est.items():
  rows.append([name,selection.get(name,0),scores.get(name,np.mean(abs(y[(dates>='2026-09-01')&train]))),err(pred,test),np.mean((pred-test)**2)**.5,err(pred[:16],test[:16]),err(pred[16:],test[16:]),*ci,*[err(x,test) for x in replicas.get(name,[pred]*3)[1:]]])
 out=pd.DataFrame(rows,columns=['Model','PCs per source','September MAE','Test MAE','Test RMSE','Oct 1–16','Oct 17–Nov 2','Delta lower','Delta upper','MAE seeds 10–19','MAE seeds 20–29'])
 out['Weekly MAE']=[err(weekly[name],test) for name in est]
-out.to_csv('embedding_scores.csv',index=False)
+out.to_csv('outputs/embedding_scores.csv',index=False)
 print(out.round(5).to_string(index=False))
