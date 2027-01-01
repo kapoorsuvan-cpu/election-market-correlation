@@ -32,7 +32,7 @@ def tests(p,races,ctrl):
 
 def factor(p,rho,offset=34):
     """Gaussian common factor, conditional Poisson binomial recursion."""
-    z,w=roots_hermitenorm(96)
+    z,w=roots_hermitenorm(768)
     w/=w.sum()
     q=ndtr((ndtri(p)[None,None,:]-np.sqrt(rho[:,None,None])*z[None,:,None])/np.sqrt(1-rho[:,None,None]))
     f=np.zeros((*q.shape[:2],len(p)+1))

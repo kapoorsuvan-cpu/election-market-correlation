@@ -128,7 +128,7 @@ function seats(){
  plot('hist',bins,[['Market',f.market],['Shared swing',f.model],['Independent',f.ind]],'%',true);
  fill('fitSummary','Best fit ρ = <b>'+fmt(f.rho)+'</b>. Root mean squared error fell from '+fmt(f.base)+' to '+fmt(f.err)+' percentage points. No value on the grid fits all quoted ranges.');
  fill('sensitivity','On '+$('fitDate').value+', changing the baseline by one seat from 34 to 35 would move the fitted correlation from '+fmt(f.rho)+' to '+fmt(f.sensitivity)+'. This checks sensitivity to a counting assumption. The closest match for each bucket can differ from the joint fit.');
- table('fitTable',['Seats','Bid–ask (%)','Fitted (%)','Independent (%)','Closest ρ'],bins.map((k,i)=>[k,fmt(f.bounds[0][i])+'–'+fmt(f.bounds[1][i]),fmt(f.model[i]),fmt(f.ind[i]),fmt(f.implied[i])]));
+ table('fitTable',['Seats','Bid–ask (%)','Fitted (%)','Independent (%)','Closest ρ','Compatible ρ'],bins.map((k,i)=>[k,fmt(f.bounds[0][i])+'–'+fmt(f.bounds[1][i]),fmt(f.model[i]),fmt(f.ind[i]),fmt(f.implied[i]),D.extra.seats[$('fitDate').value].sets[i].map(([a,b])=>a===b?fmt(a):fmt(a)+'–'+fmt(b)).join(', ')||'None']));
 }
 $('fitDate').onchange=seats;seats();
 const seatGap=values=>fmt(values[8]-values[7]);
@@ -159,3 +159,17 @@ function venue(){
 $('venueRace').onchange=venue;venue();
 addEventListener('resize',venue);
 table('venueTable',['Race','Changes','Gap (pp)','Kalshi r','Polymarket r'],Object.entries(V.stats).filter(([k])=>k!=='S').map(([k,[days,n,r,gap,a,b]])=>[label(k),n,fmt(gap),fmt(a),fmt(b)]));
+function rolling(){
+ const n=$('windowDays').value;
+ plot('rolling',D.dates.slice(-D.extra.S[n].length),[['Senate',D.extra.S[n]],['House',D.extra.H[n]]],'');
+}
+$('windowDays').onchange=rolling;addEventListener('resize',rolling);rolling();
+table('filters',['Senate sample','Median r','Pairs'],D.extra.filters.map(([v,n],i)=>[['All available','Exclude consecutive flat moves','Exclude all flat moves','Complete histories','Active, narrow quotes'][i],fmt(v,3),n]));
+const sources=[
+ ['Oct 7 · Pennsylvania poll','https://poll.qu.edu/poll-release?releaseid=3970'],
+ ['Oct 13 · Georgia debate','https://www.gpb.org/news/2026/10/13/ossoff-and-collins-exchange-fire-in-heated-debate'],
+ ['Oct 15 · Maine debate','https://video.mainepublic.org/video/us-senate-debate-61dc0o/'],
+ ['Oct 24 · Obama rallies','https://www.pbs.org/video/october-26-2026-pbs-news-hour-full-episode-1792987243/'],
+ ['Oct 28 · Fed announcement','https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm']];
+table('events',['Event','Before','After','Shift','As large or larger'],D.extra.events.map(([a,b,d,r],i)=>['<a href="'+sources[i][1]+'">'+sources[i][0]+'</a>',fmt(a),fmt(b),fmt(d),fmt(r*100,1)+'%']));
+table('validation',['Date','Independent','Fitted','Held out','Score (ind.)','Score (fit)'],Object.entries(D.fit).map(([k,f])=>[k,...[f.base,f.err,D.extra.seats[k].held,...f.score].map(x=>fmt(x))]));

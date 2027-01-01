@@ -9,7 +9,7 @@
 <header><h1>Implied correlation in the 2026 congressional elections</h1>
 <p class="sub">Preliminary analysis of Kalshi markets · August 1 – November 2, 2026</p></header>
 <h3>Abstract</h3>
-<p>Did traders expect a national swing to move many races at once? The typical pair of Senate races had a daily price-change correlation of just <b>0.04</b>. But on November 2, treating races as independent put too much probability near the middle of the Senate seat distribution. A model with a shared national swing cut the typical size of the pricing errors by about two thirds. It still missed several quoted ranges.</p>
+<p>Can individual Senate race prices explain how Kalshi priced the total number of Democratic seats? Allowing races to move together reduced pricing error by a median of <b>62%</b> across nine complete dates. Even so, no single correlation matched all ten quotes. The final forecast also scored worse than independence against the election result. <a href="#findings">Overall findings</a></p>
 <section id="data" data-title="Data and race prices">
 <h2>Data and race prices</h2>
 <p>A contract that pays $1 for a Democratic win and trades at 60¢ suggests roughly a 60% chance of winning. Each line follows the midpoint between the closing bid and ask. The control contract tracks which party wins the chamber.</p>
@@ -28,12 +28,26 @@
 <p>The median across 595 Senate pairs was 0.04. Maine and Senate control had a stronger relationship at 0.42 across 93 daily changes, falling to 0.12 for hourly changes from October 1 through November 2. The windows and the available quotes differ, so frequency alone cannot explain the gap.</p>
 <details><summary>How to read the matrix</summary><p>Each cell uses consecutive changes shared by that pair, with at least 20 matches. Teal indicates positive values and orange indicates negative values. Ctrl means Democratic control. A dash means insufficient overlap or zero variation for correlation. Covariance uses squared percentage points. The CSV includes every pair in the selected chamber, including pairs outside the displayed group.</p></details>
 </section>
+<section id="movement" data-title="Shared price movements">
+<h2>How much did races move together?</h2>
+<p>Among races with quotes every day, the strongest shared pattern explained <b>16.5% of Senate variation</b> and <b>9.8% of House variation</b>. Fourteen of the 15 Senate races moved in the same direction along that pattern. Its correlation with changes in Senate control was 0.38. National news could be one influence, but these prices alone cannot identify the cause.</p>
+<figure><div class="controls"><label>Rolling window <select id="windowDays"><option value="14">14 days</option><option value="21" selected>21 days</option><option value="28">28 days</option></select></label></div><div id="rolling"></div><figcaption>Median pairwise correlation of daily price changes, plotted on the last day of each window. Both chambers finished above their starting values for all three windows. The increase was uneven.</figcaption></figure>
+<details><summary>How missing quotes and thin trading affect the result</summary>
+<p>Only 15 of 35 Senate and 26 of 426 House races had complete daily coverage. We used these fixed groups for the rolling chart and principal component analysis. Each of the 93 daily changes was standardized by race. We oriented each first component toward its chamber control price. The House correlation with control was just 0.10.</p>
+<p>We independently shifted each race’s series by a random number of days, wrapping around at the end. Across 1,000 repetitions, the 95th percentile of the largest component’s share was 12.9% for the Senate and 9.4% for the House. The House estimate barely cleared this comparison.</p>
+<div id="filters"></div><p>The table requires 20 shared changes per Senate pair. The last row requires trading volume above zero and a spread of at most two percentage points on both days for each race. Flat prices may reflect genuine stability. Filtering also changes which races we compare.</p></details>
+<h3>Did campaign events change the pattern?</h3>
+<p>The largest shift among five selected events came around the Georgia Senate debate. Median Senate correlation fell from 0.07 to −0.05. About one in three other dates had a shift at least that large in either direction.</p>
+<details><summary>Compare the five event windows</summary><div id="events"></div>
+<p>We compare five daily changes before each event with the event day and four days after. We omit pairs with constant prices in either series within a window. The last column shows the share of 83 other eligible dates with an equally large or larger absolute shift. The windows overlap and other news occurred simultaneously. This comparison cannot isolate an event’s effect.</p></details>
+</section>
 <section id="comparison" data-title="Across exchanges">
 <h2>Does the exchange matter?</h2>
-<p>Yes, for the size of the estimate. Across the same six Senate races, the median correlation between pairs of daily moves was <b>0.23 on Kalshi</b> and <b>0.09 on Polymarket</b>. Both medians were positive. These figures use only October 1 through November 2 and should be compared with each other, separately from the 35-race result.</p>
+<p>Across the same six Senate races, the median correlation between pairs of daily moves was <b>0.23 on Kalshi</b> and <b>0.09 on Polymarket</b>. The gap of 0.14 is uncertain. A 95% bootstrap interval ran from −0.11 to +0.29, so we cannot tell whether one exchange consistently showed stronger co-movement. These figures use only October 1 through November 2 and should be compared with each other, separately from the 35-race result.</p>
 <figure><div class="controls"><label>Democratic win <select id="venueRace"></select></label></div><div id="venueChart"></div><figcaption id="venueText"></figcaption></figure>
 <div id="venueTable"></div>
 <p class="sources">The last two columns give each race’s correlation with Senate control on that exchange. We paired Kalshi closing midpoints with <a href="https://docs.polymarket.com/">Polymarket</a> hourly prices stamped 11 p.m. Eastern. Each pair uses the same consecutive dates on both exchanges. Gaps are mean absolute price differences in percentage points.</p>
+<details><summary>How sensitive is the exchange gap?</summary><p>We resampled matching four-day blocks of changes 5,000 times, wrapping at the end and keeping all races and both venues together. The middle 95% of differences also included zero with two- and seven-day blocks. Restricting the 32 daily changes to the 20 with complete data on both platforms narrowed the medians to 0.20 and 0.14. Leaving out one race at a time gave gaps from 0.02 to 0.16.</p></details>
 <p>Texas tracked control more closely on Kalshi, while Michigan was similar on both. Differences in quote timing, trading activity and settlement rules could explain part of the gap. Polymarket uses the winning nominee and Kalshi refers to the party of the senator sworn in. We did not refit the seat model with Polymarket prices.</p>
 </section>
 <section id="tests" data-title="Stationarity and lead–lag tests">
@@ -53,16 +67,22 @@
 <figure><div class="controls"><label>Senate close <select id="fitDate"></select></label></div>
 <div id="hist"></div><figcaption id="fitSummary"></figcaption></figure>
 <p>The fitted correlation describes a shared influence on <em>outcomes</em>. The matrix measures changes in <em>prices</em>. On November 2 the best fit was 0.53, but no tested value matched all ten bid–ask ranges on any of the nine complete dates. The model is an approximation.</p>
-<details><summary>Model fit, sensitivity and forecast scoring</summary>
-<p>Following Vikram Ravi’s proposal, we hold the 35 race midpoints fixed and vary the common latent Gaussian correlation from 0 to 0.90 in steps of 0.01. Conditional on a common shock, we calculate the distribution of wins recursively, then average over 96 Gaussian quadrature nodes. We assume 34 carryover seats for the Democratic caucus. The fit minimizes root mean squared error against unnormalized seat midpoints.</p>
+<p>Pricing error fell by 51% to 75% across the nine dates. When we hid each seat bucket in turn and fit the other nine, the model still beat independence on all nine dates, with a median error reduction of 58%. The buckets share a probability total, so this is a check within one market, separate from forecasting another election.</p>
+<details><summary>Compare pricing errors and forecast scores across dates</summary><div id="validation"></div>
+<p>The first three columns after the date show root mean squared pricing error in percentage points. The last two show ranked probability scores against the settled outcome. Lower is better in every column.</p>
+<p>Democrats finished in the highest bucket (53 or more). For each cutoff from 44 through 52 we squared the forecast probability of ending at or below that cutoff, then summed those penalties. The fitted model scored better on eight earlier dates. On November 2 it assigned more probability to low seat totals, raising the cumulative penalties enough to outweigh its higher probability of 53 or more.</p></details>
+<details><summary>Which correlations fit each quoted range?</summary>
+<p>Following Vikram Ravi’s proposal, we hold the 35 race midpoints fixed and vary the common latent Gaussian correlation from 0 to 0.90 in steps of 0.01. Conditional on a common shock, we calculate the distribution of wins recursively, then average over 768 Gaussian quadrature nodes. We assume 34 carryover seats for the Democratic caucus. The fit minimizes root mean squared error against unnormalized seat midpoints.</p>
 <p id="sensitivity"></p><div id="fitTable"></div>
-<p>The highest bucket (53 or more) settled Yes. The November 2 ranked probability score was 0.35 under independence and 0.50 with the fitted dependence. Lower is better. The closer match to prices did worse on this one outcome. Multiple dates still describe the same election.</p></details>
+<p>Compatible values of ρ put the model price inside that bucket’s bid–ask range. “None” means no tested value did so. The closest value minimizes the distance to that midpoint.</p></details>
 <h3 id="seat-gap">Why did 52 seats stand out?</h3>
 <p>On October 23, Kalshi priced exactly 52 Democratic seats at <b>22.5%</b> and exactly 51 at <b>10.5%</b>. The fitted model gave the two outcomes nearly equal chances, 13.7% and 13.3%.</p>
 <p>On all five complete dates in October and November, the model put 51 seats above the market’s asking price and 52 below its bid. That pattern appeared on none of the four complete August dates.</p>
 <details><summary>Compare the 52-seat and 51-seat prices across all nine dates</summary>
 <p>Each gap is the probability of 52 seats minus the probability of 51, in percentage points. A positive gap favors 52. Market values use the midpoint of each quote.</p>
 <div id="seatGaps"></div></details>
+<p>On November 2, exactly 51 seats required a correlation of <b>0.81–0.82</b> to fit its quote, while 52 required <b>0.22–0.26</b>. The two ranges do not overlap.</p>
+<p>The five late discrepancies persisted when we separately rescaled the ten midpoints to total 100%, excluded both buckets from fitting, or counted one additional carryover seat. Both contracts traded and closed with spreads of at most two points on all nine dates.</p>
 <p>We noticed this pattern after examining the results. Four of the five dates were consecutive, and the 51-seat midpoint stayed at 10.5% throughout those four days. Checking when quotes actually changed would help distinguish stale prices from a weakness in the model.</p>
 <h3>House and Senate together</h3>
 <p>On November 2, Democratic control was priced at 93.55% in the House and 75.5% in the Senate. Multiplying gives 70.6% under independence. The joint contract quoted 74.5%. A gap of 3.9 percentage points is consistent with shared risk. It cannot tell us whether a trade would have been profitable.</p>
@@ -81,6 +101,13 @@
 <p>VADER scored headline language from −1 to +1. Missing days received zero for both count and tone. X coverage expanded in late September. All text inputs came from retrospective archives.</p>
 <div id="tone"></div></details>
 </section>
+<section id="findings" data-title="Overall findings">
+<h2>Overall findings</h2>
+<p><b>How much dependence did the market price in?</b> The Senate seat prices were more consistent with races sharing some risk than with independent outcomes. The best-fitting correlation rose from 0.16 on August 11 to 0.53 on November 2. Nine scattered observations cannot establish a steady trend. These estimates describe a model of election outcomes. The 0.04 correlation between daily price changes measures how closely prices moved together.</p>
+<p><b>Were the prices consistent?</b> No single correlation in our model explained all ten seat quotes. The clearest tension was between 51 and 52 seats. Different groups of races may share different risks, and the quotes may have updated at different times. Either could make a single correlation misleading.</p>
+<p><b>Were traders right?</b> On the final day, independence scored better against the result, 0.35 versus 0.50. One election cannot tell us which model forecasts better in general. Campaign sentiment added little evidence of reliable predictive value.</p>
+<p><b>Could anyone trade the gap?</b> That remains open. The first test is to replay the five late dates with synchronized quotes, measure how many contracts could have filled together and subtract fees. A disagreement with a model alone does not establish a profit opportunity.</p>
+</section>
 <section id="limits" data-title="Limitations and sources">
 <h2>Limitations and sources</h2>
 <p>Only 9 of 94 daily closes and 2 of 793 late-campaign hourly closes had usable quotes for all 35 Senate races and all ten seat buckets. Those dates may be unusually liquid. We did not fill missing prices, fit a House seat model, or test executable arbitrage. Independent candidates may count toward a caucus even when the party-specific contract loses.</p>
@@ -91,10 +118,12 @@
 <h3>Request from Kalshi</h3>
 <p>For every 2026 congressional race, seat bucket, directional threshold, wave and control contract, request coverage from first listing through settlement, including closed and delisted markets.</p>
 <ol>
-<li><b>Synchronized historical order books.</b> Full depth on both sides, quantities, snapshots, updates, UTC timestamps and sequence numbers. If full history is unavailable, request one-second snapshots. These show how much could actually trade at each price.</li>
-<li><b>Historical trading costs.</b> Maker and taker fees, rebates, incentives, effective dates and rounding rules to calculate net costs.</li>
-<li><b>Trade and quote history.</b> Bulk trades with IDs, times, side, size and price, plus quotes, volume and open interest. Request coverage flags, corrections, pauses, outages and latency statistics to identify stale prices and false leads.</li>
-<li><b>Contract and settlement records.</b> Ticker crosswalks, listing times, rule revisions, cancellations and settlement sources. Confirm treatment of independents, vacancies, special elections and missing House districts. Confirm what data may be redistributed.</li>
+<li><b>Historical order books (Level 2).</b> For the 51- and 52-seat test, start with October 22–25 and November 2. Request snapshots and updates for every price level on both sides, with ticker, UTC exchange time, sequence number, price and available size. One-second snapshots would support a coarser comparison.</li>
+<li><b>Order events and trades.</b> Link additions, changes, cancellations and fills by anonymous order ID. Include trade ID, aggressor side, size, price and precise timestamps to measure quote age and how quickly available size disappeared.</li>
+<li><b>Fees and liquidity programs.</b> Obtain maker and taker schedules, rounding, rebates, eligible markets, incentive thresholds and effective dates to calculate trading costs and check whether incentives affected quoting.</li>
+<li><b>Participation across markets.</b> If permitted, request study-specific anonymous trader identifiers consistent across contracts and a market-maker flag. Aggregate counts of shared participants and their volume by market pair and hour would also help test whether the same traders drove both prices.</li>
+<li><b>Coverage and outages.</b> Request pause, restart and outage times by market, missing sequences, corrections and feed delays to separate stale prices from apparent lead–lag effects.</li>
+<li><b>Contract rules.</b> Match tickers to elections, listing and settlement times, rule revisions and final outcomes. Confirm how independents, vacancies and special elections count toward seat totals, which House districts are absent and what may be republished.</li>
 </ol>
 <h3>More data we need to find</h3>
 <ul><li><b>Polymarket.</b> Request synchronized bid and ask histories and settlement mappings for all matching races and seat counts.</li>

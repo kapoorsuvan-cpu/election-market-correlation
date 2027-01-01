@@ -16,6 +16,7 @@ python src/waves.py
 python src/news.py
 python src/build.py
 python src/venues.py
+python src/extensions.py
 python src/compile.py
 ```
 
@@ -28,6 +29,7 @@ python src/compile.py
 
 ## Approach and scope
 
+- extensions.py uses the frozen input objects and cached Kalshi candles to calculate principal components, rolling and event correlations, liquidity screens, paired block bootstrap intervals, compatible correlation ranges and leave-one-bucket-out errors. The report links the event sources. The checked-in extensions.json supports offline presentation edits. Refresh narrative values manually after changing the sample.
 - Based on Vikram Ravi’s proposal *Implied Correlation in Election Markets*. The report compares price movement, model-implied outcome dependence, and a short predictive experiment. These measure different quantities.
 - fetch.py, extra.py and waves.py pull [Kalshi](https://docs.kalshi.com/) historical and current candles, including hourly Senate data. panel.py aligns observations, excluding missing and invalid quotes. The House selection combines KXHOUSERACE and individual series using identifiers from the campaign archive. Race matrix CSV downloads are computed in the browser.
 - models.py contains stationarity and lag tests, the one-factor Senate model and sentiment experiment. The reported sensitivity adds one baseline seat. It is a hypothetical scenario. The Senate score uses the settled top bucket for KXDSENATESEATS-27-ABOVE52. The single realized election cannot validate a correlation estimator.

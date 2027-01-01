@@ -16,9 +16,9 @@ def key(t):
     if t.startswith('KXDHOUSESEATS'):return 'house'+t.split('-')[-1]
     if 'BALANCEPOWER' in t:return t.split('-')[-1]
     if 'COMBO' in t: return t.split('-')[0]
-def quotes(period=1440):
+def quotes(period=1440,cache="cache"):
     rows=[]; tickers={}
-    for f in sorted(Path('cache').glob(f'*-{period}.json')):
+    for f in sorted(Path(cache).glob(f'*-{period}.json')):
         t=f.name.rsplit('-',1)[0]; k=key(t)
         if not k:continue
         for c in json.loads(f.read_bytes())['candlesticks']:
@@ -31,8 +31,8 @@ def quotes(period=1440):
             if not 0<b<=a<1:continue
             if k in tickers and tickers[k]!=t:raise ValueError((tickers[k],t))
             tickers[k]=t
-            rows.append((date,k,b,a,(a+b)/2))
-    tab=pd.DataFrame(rows,columns=['date','key','bid','ask','mid'])
+            rows.append((date,k,b,a,(a+b)/2,float(c.get('volume') or c.get('volume_fp') or 0)/100))
+    tab=pd.DataFrame(rows,columns=['date','key','bid','ask','mid','volume'])
     tab.date=pd.to_datetime(tab.date)
     idx=days if period==1440 else pd.date_range('2026-10-01 05:00','2026-11-03 05:00',freq='h')
     x=tab.pivot(index='date',columns='key').reindex(idx)*100
